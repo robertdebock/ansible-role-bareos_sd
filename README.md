@@ -32,6 +32,18 @@ This example is taken from [`molecule/default/converge.yml`](https://github.com/
           removable_media: false
           always_open: false
           maximum_concurrent_jobs: 1
+        - name: "S3"
+          description: "S3 device, using the dplcompat backend."
+          media_type: "S3"
+          archive_device: "/var/lib/bareos/storage"
+          device_type: "dplcompat"
+          device_options: "iothreads=4,ioslots=2,chunksize=262144000,program=s3cmd-wrapper.sh,s3cfg=/etc/bareos/s3cfg-exoscale,bucket=bareos"
+          label_media: true
+          random_access: true
+          automatic_mount: true
+          removable_media: false
+          always_open: false
+          maximum_concurrent_jobs: 1
         - name: "disabled-device"
           enabled: false
       bareos_sd_directors:
@@ -62,14 +74,11 @@ This example is taken from [`molecule/default/converge.yml`](https://github.com/
           enabled: false
       bareos_sd_s3_profiles:
         - name: exoscale
-          host: "sos.exo.io:443"
+          host: "sos-ch-gva-2.exo.io"
           use_https: true
           access_key: "SomeAPIKey"
           secret_key: "SomeSecret"
-          pricing_dir: ""
-          backend: "s3"
-          aws_auth_sign_version: 4
-          aws_region: "ch-gva-2"
+          region: "ch-gva-2"
 ```
 
 The machine needs to be prepared. In CI this is done using [`molecule/default/prepare.yml`](https://github.com/robertdebock/ansible-role-bareos_sd/blob/master/molecule/default/prepare.yml):
@@ -83,6 +92,7 @@ The machine needs to be prepared. In CI this is done using [`molecule/default/pr
 
   roles:
     - role: robertdebock.bootstrap
+    - role: robertdebock.epel
     - role: robertdebock.bareos_repository
       bareos_repository_enable_tracebacks: true
 ```
@@ -132,7 +142,12 @@ bareos_sd_directors: []
 # A list of messages to send to the director.
 bareos_sd_messages: []
 
-# A list of S3 profiles to configure.
+# A list of S3 profiles to configure. Each profile results in an s3cmd configuration file /etc/bareos/s3cfg-<name>.
+# When this list is not empty, bareos-storage-dplcompat and s3cmd are installed. Use the file in a device:
+#   device_type: dplcompat
+#   device_options: "program=s3cmd-wrapper.sh,s3cfg=/etc/bareos/s3cfg-<name>,bucket=<bucket>,iothreads=4,ioslots=2,chunksize=262144000"
+# Keys of a profile: name, host (for example s3.amazonaws.com), use_https, access_key, secret_key, region and
+# optionally host_bucket (default "%(bucket)s.<host>").
 bareos_sd_s3_profiles: []
 ```
 
@@ -147,6 +162,7 @@ The following roles are used to prepare a system. You can prepare your system in
 | Requirement | GitHub | GitLab |
 |-------------|--------|--------|
 |[robertdebock.bootstrap](https://galaxy.ansible.com/robertdebock/bootstrap)|[![Build Status GitHub](https://github.com/robertdebock/ansible-role-bootstrap/workflows/Ansible%20Molecule/badge.svg)](https://github.com/robertdebock/ansible-role-bootstrap/actions)|[![Build Status GitLab](https://gitlab.com/robertdebock-iac/ansible-role-bootstrap/badges/master/pipeline.svg)](https://gitlab.com/robertdebock-iac/ansible-role-bootstrap)|
+|[robertdebock.epel](https://galaxy.ansible.com/robertdebock/epel)|[![Build Status GitHub](https://github.com/robertdebock/ansible-role-epel/workflows/Ansible%20Molecule/badge.svg)](https://github.com/robertdebock/ansible-role-epel/actions)|[![Build Status GitLab](https://gitlab.com/robertdebock-iac/ansible-role-epel/badges/master/pipeline.svg)](https://gitlab.com/robertdebock-iac/ansible-role-epel)|
 |[robertdebock.bareos_repository](https://galaxy.ansible.com/robertdebock/bareos_repository)|[![Build Status GitHub](https://github.com/robertdebock/ansible-role-bareos_repository/workflows/Ansible%20Molecule/badge.svg)](https://github.com/robertdebock/ansible-role-bareos_repository/actions)|[![Build Status GitLab](https://gitlab.com/robertdebock-iac/ansible-role-bareos_repository/badges/master/pipeline.svg)](https://gitlab.com/robertdebock-iac/ansible-role-bareos_repository)|
 
 ## [Context](#context)
