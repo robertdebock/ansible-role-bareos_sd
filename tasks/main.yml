@@ -89,11 +89,29 @@
     - Check configuration
     - Restart bareos-sd
 
+# Bareos 26 no longer ships bareos-storage-droplet. Its replacement is the dplcompat backend (bareos-storage-dplcompat).
 - name: Install bareos-storage-droplet.
   ansible.builtin.package:
     name: bareos-storage-droplet
+  register: bareos_sd_droplet_package
+  ignore_errors: true
   when:
     - bareos_sd_s3_profiles | length > 0
+
+- name: Fail on other installation problems of bareos-storage-droplet
+  ansible.builtin.fail:
+    msg: "{{ bareos_sd_droplet_package.msg }}"
+  when:
+    - bareos_sd_droplet_package is failed
+    - "'No package' not in ((bareos_sd_droplet_package.msg | default('')) ~ (bareos_sd_droplet_package.failures | default([]) | join(' ')))"
+
+- name: Warn about the missing bareos-storage-droplet package
+  ansible.builtin.debug:
+    msg: >-
+      The package bareos-storage-droplet is not available in this repository (Bareos 26 dropped it), so the S3 profiles
+      have no effect. Use the dplcompat backend (bareos-storage-dplcompat) instead.
+  when:
+    - bareos_sd_droplet_package is failed
 
 - name: Create /etc/bareos/bareos-sd.d/device/droplet
   ansible.builtin.file:
