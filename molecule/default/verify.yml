@@ -16,3 +16,10 @@
       register: bareos_sd_test_config
       failed_when:
         - bareos_sd_test_config.stdout_lines is search("There are configuration warnings")
+
+    - name: Stat the s3cmd configuration
+      ansible.builtin.stat:
+        path: /etc/bareos/s3cfg-exoscale
+      register: bareos_sd_s3cfg
+      failed_when:
+        - not bareos_sd_s3cfg.stat.exists or bareos_sd_s3cfg.stat.mode != "0600" or bareos_sd_s3cfg.stat.pw_name != "bareos"

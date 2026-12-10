@@ -17,3 +17,8 @@ _bareos_sd_debug_packages:
     - bareos-debuginfo
     - gdb
 bareos_sd_debug_packages: "{{ _bareos_sd_debug_packages[ansible_facts['os_family'] ~ '-' ~ ansible_facts['distribution_major_version']] | default(_bareos_sd_debug_packages[ansible_facts['os_family']] | default(_bareos_sd_debug_packages['default'])) }}"
+
+# The packages needed for S3 storage with the dplcompat backend.
+bareos_sd_s3_packages:
+  - bareos-storage-dplcompat
+  - s3cmd

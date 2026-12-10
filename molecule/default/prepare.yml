@@ -6,5 +6,6 @@
 
   roles:
     - role: robertdebock.bootstrap
+    - role: robertdebock.epel
     - role: robertdebock.bareos_repository
       bareos_repository_enable_tracebacks: true

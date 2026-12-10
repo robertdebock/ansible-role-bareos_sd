@@ -1,6 +1,7 @@
 ---
 roles:
   - name: robertdebock.bootstrap
+  - name: robertdebock.epel
   - name: robertdebock.bareos_repository
 collections:
   - name: community.general

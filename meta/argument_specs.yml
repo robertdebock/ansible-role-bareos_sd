@@ -46,7 +46,7 @@ argument_specs:
       bareos_sd_s3_profiles:
         type: "list"
         default: []
-        description: "A list of S3 profiles to configure."
+        description: "A list of S3 profiles to configure, each results in an s3cmd configuration file for the dplcompat backend."
       bareos_sd_install_debug_packages:
         type: "bool"
         default: false

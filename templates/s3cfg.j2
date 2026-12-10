@@ -1,0 +1,10 @@
+{{ ansible_managed | comment }}
+
+[default]
+host_base = {{ item.host }}
+host_bucket = {{ item.host_bucket | default('%(bucket)s.' ~ item.host) }}
+use_https = {{ item.use_https | ternary("True", "False") }}
+access_key = {{ item.access_key }}
+secret_key = {{ item.secret_key }}
+bucket_location = {{ item.region }}
+signature_v2 = False

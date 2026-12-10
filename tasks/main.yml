@@ -89,35 +89,24 @@
     - Check configuration
     - Restart bareos-sd
 
-- name: Install bareos-storage-droplet.
+# Bareos 26 no longer ships the Droplet backend (bareos-storage-droplet). S3 storage uses the dplcompat backend, which
+# runs s3cmd through a wrapper.
+- name: Install the S3 packages
   ansible.builtin.package:
-    name: bareos-storage-droplet
+    name: "{{ bareos_sd_s3_packages }}"
   when:
     - bareos_sd_s3_profiles | length > 0
 
-- name: Create /etc/bareos/bareos-sd.d/device/droplet
-  ansible.builtin.file:
-    path: /etc/bareos/bareos-sd.d/device/droplet
-    state: directory
-    owner: bareos
-    group: bareos
-    mode: "0755"
-  when:
-    - bareos_sd_s3_profiles | length > 0
-
-- name: Place S3 profile
+- name: Place s3cmd configuration for S3 profiles
   ansible.builtin.template:
-    src: s3.profile.j2
-    dest: /etc/bareos/bareos-sd.d/device/droplet/{{ item.name }}.profile
+    src: s3cfg.j2
+    dest: /etc/bareos/s3cfg-{{ item.name }}
     owner: bareos
     group: bareos
     mode: "0600"
   loop: "{{ bareos_sd_s3_profiles }}"
   loop_control:
     label: "{{ item.name }}"
-  notify:
-    - Check configuration
-    - Restart bareos-sd
 
 - name: Start bareos-sd
   ansible.builtin.service:
