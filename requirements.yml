@@ -5,3 +5,4 @@ roles:
   - name: robertdebock.bareos_repository
 collections:
   - name: community.general
+  - name: ansible.posix
